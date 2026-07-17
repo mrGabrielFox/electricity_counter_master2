@@ -1,0 +1,101 @@
+import 'package:firebase_auth/firebase_auth.dart';
+
+class CustomUser {
+  final String uid;
+  final String name;
+  final String surname;
+  final String email;
+  final String phone;
+  final String status;
+  final String? profileImageUrl;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+
+  CustomUser({
+    required this.uid,
+    required this.name,
+    required this.surname,
+    required this.email,
+    required this.phone,
+    required this.status,
+    this.profileImageUrl,
+    this.createdAt,
+    this.updatedAt,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'uid': uid,
+      'name': name,
+      'surname': surname,
+      'email': email,
+      'phone': phone,
+      'status': status,
+      'profileImageUrl': profileImageUrl,
+      'createdAt': createdAt?.millisecondsSinceEpoch,
+      'updatedAt': DateTime.now().millisecondsSinceEpoch,
+    };
+  }
+
+  static CustomUser fromMap(Map<String, dynamic> map) {
+    return CustomUser(
+      uid: map['uid'] ?? '',
+      name: map['name'] ?? '',
+      surname: map['surname'] ?? '',
+      email: map['email'] ?? '',
+      phone: map['phone'] ?? '',
+      status: map['status'] ?? '',
+      profileImageUrl: map['profileImageUrl'],
+      createdAt: map['createdAt'] != null
+          ? DateTime.fromMillisecondsSinceEpoch(map['createdAt'])
+          : null,
+      updatedAt: map['updatedAt'] != null
+          ? DateTime.fromMillisecondsSinceEpoch(map['updatedAt'])
+          : null,
+    );
+  }
+
+  static CustomUser fromFirebaseUser(
+    User user, {
+    required String name,
+    required String surname,
+    required String phone,
+    required String status,
+  }) {
+    return CustomUser(
+      uid: user.uid,
+      name: name,
+      surname: surname,
+      email: user.email ?? '',
+      phone: phone,
+      status: status,
+      createdAt: DateTime.now(),
+    );
+  }
+
+  CustomUser copyWith({
+    String? name,
+    String? surname,
+    String? email,
+    String? phone,
+    String? status,
+    String? profileImageUrl,
+  }) {
+    return CustomUser(
+      uid: uid,
+      name: name ?? this.name,
+      surname: surname ?? this.surname,
+      email: email ?? this.email,
+      phone: phone ?? this.phone,
+      status: status ?? this.status,
+      profileImageUrl: profileImageUrl ?? this.profileImageUrl,
+      createdAt: createdAt,
+      updatedAt: DateTime.now(),
+    );
+  }
+
+  String get fullName => '$name $surname';
+
+  bool get isLandlord => status == 'Арендодатель';
+  bool get isTenant => status == 'Арендатор';
+}
